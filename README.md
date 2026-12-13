@@ -7,8 +7,10 @@
 Deterministic Python models (fixed RNG seeds) validating the core perception and estimation bottlenecks under the standard **STRIKER V3** hardware constraints (no rangefinder, no optical flow sensor, `D435i` front RGB-D, `OV9281` downward monochrome global shutter):
 
 - **`scripts/verify_geometry.py`** — Closed-form optical geometry: floor `ArUco DICT_4X4_1000` (`150 mm`, `650 mm` pitch) visibility & single-edge blackout rates, `D435i` floor-plane visibility (`VFOV 58°`), RGB vertical clip (`VFOV 42.5°`), planar-induced homography parallax, `0.70 m` narrow-gap `3σ` margin, and ballistic drop kinematics.
-- **`scripts/sim01_localization_eskf.py`** (`seed=202701`) — 300 s indoor trajectory Monte Carlo ablation (`10 trials`, `90,000` vision frames) comparing single-marker PnP, multi-marker EKF2, and `AM-ESKF + OV9281 SW KLT + χ²` gating across low-altitude marker blackout regimes.
+- **`scripts/sim01_localization_eskf.py`** (`seed=202701`) — 300 s indoor trajectory Monte Carlo ablation (`10 trials`, `90,000` vision frames) comparing single-marker PnP, multi-marker `PX4 EKF2` baseline (without low-altitude fallback), and our onboard `PX4 EKF2` External Vision front-end (`AM-ESKF + OV9281 SW KLT + 3-tier altitude + χ²` gating) across low-altitude marker blackout regimes.
 - **`scripts/sim02_window_tri_modal.py`** (`seed=202702`) — `10,000`-scene (`50,000` window candidates) Monte Carlo ablation across five sensor-degradation regimes (clean, dark-gray `Z16=0` dropout `60–95%`, transient glare, persistent multipath, `±18 cm` depth bias) evaluating 3-state depth fusion + NBV lateral-shift (`Δy = 0.50 m`) planar homography parallax.
+
+> **Proposal Alignment Note:** Out of six internal pre-simulator verification modules (`sim01`–`sim06`), this public repository hosts the **three core verification scripts** (`verify_geometry.py`, `sim01`, `sim02`) directly cited in Team AXWING's written technical proposal. In the flight stack, the onboard front-end estimator modeled as `AM-ESKF + KLT` in `sim01` outputs 30 Hz pose, velocity, and 3-tier altitude estimates into **PX4 v1.16.2 `EKF2` External Vision** (`VehicleOdometry`).
 
 ---
 
@@ -71,8 +73,8 @@ python3 scripts/run_all.py
 | Estimator | Horiz. RMSE | Horiz. P95 | Low-Alt (`<0.6 m`) RMSE | Blackout Survival (`<12 cm`) |
 | :--- | :---: | :---: | :---: | :---: |
 | `A` Single-marker PnP | `39.83 cm` | `64.57 cm` | `94.46 cm` | `25.33%` |
-| `B` Multi-marker + EKF2 | `30.47 cm` | `50.42 cm` | `72.30 cm` | `29.23%` |
-| **`C` AM-ESKF + OV9281 KLT + χ² gate** | **`1.67 cm`** | **`2.43 cm`** | **`3.55 cm`** | **`99.98%`** |
+| `B` Multi-marker + PX4 EKF2 (no low-alt fallback) | `30.47 cm` | `50.42 cm` | `72.30 cm` | `29.23%` |
+| **`C` Proposed front-end (`AM-ESKF + KLT + χ²`) → PX4 EKF2** | **`1.67 cm`** | **`2.43 cm`** | **`3.55 cm`** | **`99.98%`** |
 
 ---
 
