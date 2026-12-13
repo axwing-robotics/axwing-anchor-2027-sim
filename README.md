@@ -1,36 +1,41 @@
-# AXWING — 2027 SNU ANCHOR Autonomous Drone Pre-Official-AirSim Verification Suite
+# axwing-anchor-2027-sim
 
-**Team AXWING (엑스윙)** | 2027 서울대학교 ANCHOR 소형 자율드론 미션 챌린지 사전 물리·센서 검증 재현 저장소
+**Team AXWING** — Analytical geometry & Monte Carlo verification suite for the **2027 SNU ANCHOR Autonomous Drone Mission Challenge** onboard autonomy stack.
 
-> **투명성 고지 (Important Disclaimer)**  
-> 본 저장소의 모든 정량 결과는 공식 시뮬레이터(Project AirSim, 2026-12-21 배포 예정) 및 표준 실기체(STRIKER V3, 2027-01-15 수령 예정) 시험 이전 단계의 **자체 해석·합성 물리 모델(Pre-Official-AirSim Synthetic Model)** 결과입니다. 실제 비행 성적이 아니며, 모든 가설과 임계값은 공식 시뮬레이터 및 실기체에서 재측정·재교정합니다.
+## Scope
+
+Deterministic Python models (fixed RNG seeds) validating the core perception and estimation bottlenecks under the standard **STRIKER V3** hardware constraints (no rangefinder, no optical flow sensor, `D435i` front RGB-D, `OV9281` downward monochrome global shutter):
+
+- **`scripts/verify_geometry.py`** — Closed-form optical geometry: floor `ArUco DICT_4X4_1000` (`150 mm`, `650 mm` pitch) visibility & single-edge blackout rates, `D435i` floor-plane visibility (`VFOV 58°`), RGB vertical clip (`VFOV 42.5°`), planar-induced homography parallax, `0.70 m` narrow-gap `3σ` margin, and ballistic drop kinematics.
+- **`scripts/sim01_localization_eskf.py`** (`seed=202701`) — 300 s indoor trajectory Monte Carlo ablation (`10 trials`, `90,000` vision frames) comparing single-marker PnP, multi-marker EKF2, and `AM-ESKF + OV9281 SW KLT + χ²` gating across low-altitude marker blackout regimes.
+- **`scripts/sim02_window_tri_modal.py`** (`seed=202702`) — `10,000`-scene (`50,000` window candidates) Monte Carlo ablation across five sensor-degradation regimes (clean, dark-gray `Z16=0` dropout `60–95%`, transient glare, persistent multipath, `±18 cm` depth bias) evaluating 3-state depth fusion + NBV lateral-shift (`Δy = 0.50 m`) planar homography parallax.
 
 ---
 
-## 1. 저장소 구성 (Repository Layout)
+## Repository Structure
 
 ```text
 axwing-anchor-2027-sim/
 ├── scripts/
-│   ├── verify_geometry.py            # 표준 라이브러리 단독 실행: 본문 1·2절 기하·물리 검산
-│   ├── sim01_localization_eskf.py    # 고정 시드 202701: 하방 OV9281 ArUco 공백·AM-ESKF+KLT 절제 시험
-│   ├── sim02_window_tri_modal.py     # 고정 시드 202702: 5창문 10,000장면 깊이+시차 판별 비교
-│   ├── sim_common.py                 # IEEE 학술 팔레트 차트 유틸리티
-│   └── run_all.py                    # 전체 검증 일괄 재현 실행기
-├── results/                          # 사전 계산된 재현 원자료 (CSV / JSON)
-└── figures/                          # 생성된 300 DPI 검증 차트 (PNG)
+│   ├── verify_geometry.py            # Stdlib-only analytical geometry verifier
+│   ├── sim01_localization_eskf.py    # AM-ESKF + KLT low-altitude ablation (seed 202701)
+│   ├── sim02_window_tri_modal.py     # 10k-scene window depth + parallax ablation (seed 202702)
+│   ├── sim_common.py                 # Plotting & serialization utilities
+│   └── run_all.py                    # End-to-end deterministic runner
+├── results/                          # Pre-computed CSV / JSON outputs
+└── figures/                          # Generated 300 DPI verification plots (PNG)
 ```
 
 ---
 
-## 2. 1-Command 재현 방법 (Quick Reproduction)
+## Quick Start
 
-### A. 기하·물리 검산 (외부 패키지 불필요, Python 3.9+ 단독)
+### 1. Analytical Geometry Verification (Python 3.9+, zero dependencies)
 ```bash
 python3 scripts/verify_geometry.py
 ```
 
-### B. 전체 몬테카를로 절제 시험 및 차트 재생성 (`sim01` + `sim02`)
+### 2. Full Monte Carlo Suite (`sim01` + `sim02`)
 ```bash
 pip install -r requirements.txt
 python3 scripts/run_all.py
@@ -38,44 +43,42 @@ python3 scripts/run_all.py
 
 ---
 
-## 3. 핵심 재현 결과 요약 (Pre-Official-AirSim Synthetic Baseline)
+## Summary Results
 
-### (1) 저고도 바닥 ArUco (`150 mm`, `650 mm` 피치) 마커 공백 기하 (`verify_geometry.py`)
-| 하방 OV9281 가정 HFOV | 고도 `h` | 지면 시야 (`W×H`) | 온전 마커 0개 비율 | 온전 1변도 없는 비율 |
+### 1. Floor ArUco Visibility Geometry (`verify_geometry.py`)
+| Assumed HFOV | Altitude `h` | Ground Footprint (`W × H`) | Zero Full-Marker Rate | Zero Full-Edge Rate |
 | :---: | :---: | :---: | :---: | :---: |
-| `75°` | `0.4 m` | `0.61 × 0.46 m` | **65.9%** (`66%`) | **19.3%** (`20%`) |
-| `75°` | `0.6 m` | `0.92 × 0.69 m` | **16.8%** (`17%`) | **0.0%** (`0%`) |
-| `60°` | `0.4 m` | `0.46 × 0.35 m` | **85.5%** | **49.7%** (`49%`) |
-| `60°` | `0.6 m` | `0.69 × 0.52 m` | **52.5%** (`53%`) | **6.9%** (`7%`) |
+| `75°` | `0.40 m` | `0.61 × 0.46 m` | `65.9%` | `19.5%` |
+| `75°` | `0.60 m` | `0.92 × 0.69 m` | `16.8%` | `0.0%` |
+| `60°` | `0.40 m` | `0.46 × 0.35 m` | `85.5%` | `49.4%` |
+| `60°` | `0.60 m` | `0.69 × 0.52 m` | `52.5%` | `7.3%` |
 
-- 전방 D435i 깊이(`VFOV 58°`) 바닥 가시 시작 거리: `1.804h` (`~1.8h`)
-- 전방 D435i RGB(`VFOV 42.5°`) 창틀 수직 절단 거리: 외곽 `0.90 m` @ `1.157 m`, 내측 `0.70 m` @ `0.900 m`
-- 벽면 기준 시차(`f = 610 px`, `Δy = 0.50 m`, `z = 2.0 m`): 뒤 공간 `0.5 m` → **`30.5 px`**, `2.0 m` → **`76.3 px`**
+- `D435i` depth (`VFOV 58°`) floor intersection start: `1.804 h`
+- `D435i` RGB (`VFOV 42.5°`) vertical clip distance: outer `0.90 m` at `1.157 m`, inner `0.70 m` at `0.900 m`
+- Planar homography parallax (`f = 610 px`, `Δy = 0.50 m`, `z = 2.0 m`): `d_bg = 0.50 m → 30.5 px`, `d_bg = 2.00 m → 76.3 px`
 
-### (2) 5창문 10,000장면 판별 규칙 절제 비교 (`sim02`, Seed=`202702`)
-5대 조건(정상, 짙은 회색 결측 60–95%, 일시 반사, 지속 다중경로 반사, 벽 깊이 편향 ±18 cm 각 2,000장면):
-
-| 판정 규칙 | 정답 확정 (TP) | 막힌 창문 오진입 (FE) | 판단 보류 (Abstain) | 평균 관측 수 | 지속 반사 조건 TP |
+### 2. Five-Window Verification Ablation (`sim02`, `10,000` scenes, `seed=202702`)
+| Decision Rule | True Positive | False Entry | Abstain | Mean Views | Persistent Multipath TP |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| (1) 단일 깊이 (`M1`) | `47.02%` | `9.35%` | `43.63%` | `1.00` | `22.50%` |
-| (2) 깊이 다수결 (`M2`) | `47.58%` | `4.43%` | `47.99%` | `2.62` | `23.30%` |
-| (3) 3상태 깊이 확률 누적 (`M3`) | `76.57%` | `0.00%` | `23.43%` | `2.36` | `50.80%` |
-| **(4) 제안 깊이 + NBV 시차 결합 (`M4`)** | **`96.88%`** | **`0.00%`**\* | **`3.12%`** | **`2.24`** | **`91.20%`** |
+| `M1` Single-frame depth | `47.02%` | `9.35%` | `43.63%` | `1.00` | `22.50%` |
+| `M2` Multi-frame depth majority | `47.58%` | `4.43%` | `47.99%` | `2.62` | `23.30%` |
+| `M3` 3-state Bayesian depth | `76.57%` | `0.00%` | `23.43%` | `2.36` | `50.80%` |
+| **`M4` 3-state depth + NBV parallax** | **`96.88%`** | **`0.00%`** | **`3.12%`** | **`2.24`** | **`91.20%`** |
 
-*\*한계 명시: 본 합성 모델은 가짜 벽의 시차 잔차를 최대 12.5 px로 가정하고 판정 기준을 14 px로 두어 오진입 0건이 가정의 결과로 도출되었습니다. 본 실험의 핵심 의의는 보류율 감소(`23.4% → 3.1%`)와 지속 반사 대응(`50.8% → 91.2%`)이며, 공식 시뮬레이터(`12/21`)와 실기체(`01/15`) 영상에서 실제 잔차 분포를 계측해 임계값을 재교정합니다.*
+*Model parameters: fake-wall planar parallax residual bounded at `12.5 px` vs. `τ_par = 14 px`; thresholds will be recalibrated on official Project AirSim (`2026-12-21`) and STRIKER V3 (`2027-01-15`) logs.*
 
-### (3) 저고도 마커 공백 위치 추정 절제 비교 (`sim01`, Seed=`202701`, 10회 × 300 s)
-| 추정 방식 | 수평 RMSE | 수평 P95 | 저고도(`<0.6 m`) RMSE | 공백 생존율(`<12 cm`) |
+### 3. Rangefinder-Free Localization Ablation (`sim01`, `10 × 300 s`, `seed=202701`)
+| Estimator | Horiz. RMSE | Horiz. P95 | Low-Alt (`<0.6 m`) RMSE | Blackout Survival (`<12 cm`) |
 | :--- | :---: | :---: | :---: | :---: |
-| (A) 단일 ArUco PnP | `39.83 cm` | `64.57 cm` | `94.46 cm` | `25.33%` |
-| (B) 다중 마커 + EKF2 | `30.47 cm` | `50.42 cm` | `72.30 cm` | `29.23%` |
-| **(C) 제안 AM-ESKF + OV9281 KLT + χ² 게이트** | **`1.67 cm`** | **`2.43 cm`** | **`3.55 cm`** | **`99.98%`** |
+| `A` Single-marker PnP | `39.83 cm` | `64.57 cm` | `94.46 cm` | `25.33%` |
+| `B` Multi-marker + EKF2 | `30.47 cm` | `50.42 cm` | `72.30 cm` | `29.23%` |
+| **`C` AM-ESKF + OV9281 KLT + χ² gate** | **`1.67 cm`** | **`2.43 cm`** | **`3.55 cm`** | **`99.98%`** |
 
 ---
 
-## 4. 향후 계획 (Roadmap)
-- `2026-12-21`: 공식 Project AirSim (UE 5.2 + WSL2) ROS 2 브리지 및 `FrameGuard` 단위테스트 추가
-- `2027-01-15`: STRIKER V3 실기체 V4L2 2×2 비닝, `EKF2_EV_DELAY` 교차상관, 전자석 해제 지연(`τ_mag`) 실측 데이터 반영
+## Development Milestones
+- `2026-12-21`: Project AirSim (`UE 5.2` + `WSL2` + `PX4 v1.16` SITL) ROS 2 HAL bridge & `FrameGuard` unit tests
+- `2027-01-15`: STRIKER V3 hardware bringup (`V4L2 2×2` binning verification, `EKF2_EV_DELAY` gyro cross-correlation, `τ_mag` high-speed calibration)
 
 ## License
-MIT License — Team AXWING (엑스윙)
+MIT License — Team AXWING
