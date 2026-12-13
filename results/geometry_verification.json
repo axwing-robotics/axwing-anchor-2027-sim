@@ -1,0 +1,60 @@
+{
+  "verification_type": "Analytical Geometry & Physics (Pre-Official-AirSim)",
+  "marker_blackout_grid": [
+    {
+      "hfov_deg": 75.0,
+      "altitude_m": 0.4,
+      "fov_w_m": 0.614,
+      "fov_h_m": 0.46,
+      "zero_full_marker_pct": 65.92,
+      "zero_full_edge_pct": 19.53
+    },
+    {
+      "hfov_deg": 75.0,
+      "altitude_m": 0.6,
+      "fov_w_m": 0.921,
+      "fov_h_m": 0.691,
+      "zero_full_marker_pct": 16.83,
+      "zero_full_edge_pct": 0.0
+    },
+    {
+      "hfov_deg": 60.0,
+      "altitude_m": 0.4,
+      "fov_w_m": 0.462,
+      "fov_h_m": 0.346,
+      "zero_full_marker_pct": 85.5,
+      "zero_full_edge_pct": 49.41
+    },
+    {
+      "hfov_deg": 60.0,
+      "altitude_m": 0.6,
+      "fov_w_m": 0.693,
+      "fov_h_m": 0.52,
+      "zero_full_marker_pct": 52.51,
+      "zero_full_edge_pct": 7.26
+    }
+  ],
+  "landing_030m_fov_cm_hfov75": [
+    46.0,
+    34.5
+  ],
+  "d435i_floor_start_ratio_vfov58": 1.804,
+  "d435i_rgb_vfov42_5_clip_m": {
+    "outer_090m": 1.157,
+    "inner_070m": 0.9
+  },
+  "window_parallax_px_f610_dy050_z200": {
+    "d_bg_050m": 30.5,
+    "d_bg_200m": 76.25
+  },
+  "stop_distance_m_v10_tau02_a20": 0.45,
+  "narrow_gap_margin_cm_w040_m003": {
+    "roll_0deg": 12.0,
+    "roll_5deg": 11.29
+  },
+  "ballistic_drop_impact_speed_ms": {
+    "h_045m": 2.97,
+    "h_075m": 3.84,
+    "h_090m": 4.2
+  }
+}

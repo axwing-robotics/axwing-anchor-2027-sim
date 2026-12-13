@@ -1,0 +1,66 @@
+{
+  "simulation_type": "Monte Carlo / Analytical Physics & Sensor Simulation (Pre-Official-AirSim Baseline)",
+  "seed": 202701,
+  "n_trials": 10,
+  "duration_s": 300.0,
+  "nominal_hfov_deg": 75.0,
+  "estimators": {
+    "A_Baseline_SinglePnP": {
+      "horiz_rmse_cm": 39.83,
+      "horiz_p50_cm": 0.82,
+      "horiz_p95_cm": 64.57,
+      "horiz_p99_cm": 224.0,
+      "vert_rmse_cm": 2.27,
+      "vert_p50_cm": 0.83,
+      "vert_p95_cm": 4.46,
+      "vert_p99_cm": 9.79,
+      "rmse_3d_cm": 39.89,
+      "low_alt_lt06m_horiz_rmse_cm": 94.46,
+      "low_alt_lt06m_p95_cm": 232.64,
+      "blackout_survival_lt12cm_pct": 25.33
+    },
+    "B_MultiMarker_EKF2": {
+      "horiz_rmse_cm": 30.47,
+      "horiz_p50_cm": 0.31,
+      "horiz_p95_cm": 50.42,
+      "horiz_p99_cm": 157.54,
+      "vert_rmse_cm": 0.99,
+      "vert_p50_cm": 0.31,
+      "vert_p95_cm": 1.72,
+      "vert_p99_cm": 4.99,
+      "rmse_3d_cm": 30.48,
+      "low_alt_lt06m_horiz_rmse_cm": 72.3,
+      "low_alt_lt06m_p95_cm": 165.34,
+      "blackout_survival_lt12cm_pct": 29.23
+    },
+    "C_Proposed_AM_ESKF_Flow": {
+      "horiz_rmse_cm": 1.67,
+      "horiz_p50_cm": 0.28,
+      "horiz_p95_cm": 2.43,
+      "horiz_p99_cm": 4.86,
+      "vert_rmse_cm": 1.17,
+      "vert_p50_cm": 0.3,
+      "vert_p95_cm": 1.92,
+      "vert_p99_cm": 5.97,
+      "rmse_3d_cm": 2.03,
+      "low_alt_lt06m_horiz_rmse_cm": 3.55,
+      "low_alt_lt06m_p95_cm": 4.94,
+      "blackout_survival_lt12cm_pct": 99.98
+    }
+  },
+  "chi2_gating": {
+    "threshold_chi2_3dof": 12.838,
+    "injected_outliers_total": 1169,
+    "outliers_rejected_tp": 1168,
+    "outlier_rejection_recall_pct": 99.91,
+    "clean_accepted_tn": 75003,
+    "false_rejection_rate_pct": 0.38,
+    "overall_gating_accuracy_pct": 99.62
+  },
+  "visibility_highlights_hfov75": {
+    "blackout_pct_z040_tilt0": 75.58,
+    "blackout_pct_z060_tilt0": 25.17,
+    "blackout_pct_z060_tilt15": 14.33,
+    "multi_lock_pct_z120_tilt15": 100.0
+  }
+}

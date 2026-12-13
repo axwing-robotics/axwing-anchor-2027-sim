@@ -1,0 +1,4 @@
+method,horiz_rmse_cm,horiz_p50_cm,horiz_p95_cm,horiz_p99_cm,vert_rmse_cm,vert_p50_cm,vert_p95_cm,vert_p99_cm,rmse_3d_cm,low_alt_lt06m_horiz_rmse_cm,low_alt_lt06m_p95_cm,blackout_survival_lt12cm_pct
+A_Baseline_SinglePnP,39.83,0.82,64.57,224.0,2.27,0.83,4.46,9.79,39.89,94.46,232.64,25.33
+B_MultiMarker_EKF2,30.47,0.31,50.42,157.54,0.99,0.31,1.72,4.99,30.48,72.3,165.34,29.23
+C_Proposed_AM_ESKF_Flow,1.67,0.28,2.43,4.86,1.17,0.3,1.92,5.97,2.03,3.55,4.94,99.98
